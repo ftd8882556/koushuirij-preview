@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>口水日记 | 语音记忆 App 原型</title>
+    <link rel="icon" href="assets/koushui-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=ftue-r2" />
+  </head>
+  <body>
+    <main class="app-shell" aria-label="口水日记 App 原型">
+      <section class="welcome-overlay is-active" data-welcome-overlay aria-label="欢迎页" style="display:grid">
+        <div class="welcome-card">
+          <span class="welcome-slime" aria-hidden="true">
+            <span class="welcome-slime-eye"></span>
+            <span class="welcome-slime-eye"></span>
+            <span class="welcome-slime-mouth"></span>
+          </span>
+          <div class="welcome-slides" data-welcome-slides>
+            <div class="welcome-slide is-active" data-welcome-slide="0">
+              <h2>欢迎来到口水日记</h2>
+              <p>用语言记录生活，<br>用日记写下回忆。</p>
+            </div>
+            <div class="welcome-slide" data-welcome-slide="1">
+              <p>时间会带走我们的岁月，<br>但那些走过的路、<br>爱过的人、<br>拼命努力过的瞬间，<br>口水君都会帮你记住。</p>
+            </div>
+            <div class="welcome-slide" data-welcome-slide="2">
+              <p>你的每一次用心记录，<br>口水君都会为你点亮。<br>因为这是独属于你的，<br>浪漫星河。</p>
+            </div>
+          </div>
+          <div class="welcome-dots" data-welcome-dots>
+            <span class="is-active"></span>
+            <span></span>
+            <span></span>
+          </div>
+          <button class="welcome-start-button" type="button" data-welcome-next id="welcome-next-btn" onclick="window._welcomeNext && window._welcomeNext()">下一步</button>
+        </div>
+      </section>
+      <script>
+      (function() {
+        var slideIndex = 0;
+        var texts = [
+          "<div class=\"welcome-slide is-active\"><h2>欢迎来到口水日记</h2><p>用语言记录生活，<br>用日记写下回忆。</p></div>",
+          "<div class=\"welcome-slide is-active\"><p>时间会带走我们的岁月，<br>但那些走过的路、<br>爱过的人、<br>拼命努力过的瞬间，<br>口水君都会帮你记住。</p></div>",
+          "<div class=\"welcome-slide is-active\"><p>你的每一次用心记录，<br>口水君都会为你点亮。<br>因为这是独属于你的，<br>浪漫星河。</p></div>"
+        ];
+        var container = document.querySelector("[data-welcome-slides]");
+        var dots = document.querySelectorAll("[data-welcome-dots] span");
+        var btn = document.getElementById("welcome-next-btn");
+        var welcomeEl = document.querySelector("[data-welcome-overlay]");
+
+        function goToSlide(n) {
+          slideIndex = n;
+          if (container) container.innerHTML = texts[n];
+          dots.forEach(function(d, i) { d.classList.toggle("is-active", i === n); });
+          if (btn) btn.textContent = n === 2 ? "开始了解口水君" : "下一步";
+        }
+
+        window._welcomeNext = function() {
+          if (slideIndex < 2) {
+            goToSlide(slideIndex + 1);
+          } else {
+            if (welcomeEl) { welcomeEl.classList.remove("is-active"); welcomeEl.style.display = "none"; }
+            var companionEl = document.querySelector("[data-companion-overlay]");
+            if (companionEl) { companionEl.classList.add("is-active"); companionEl.style.display = "grid"; }
+          }
+        };
+
+        goToSlide(0);
+      })();
+      </script>
+
+      <section class="companion-overlay" data-companion-overlay aria-label="陪伴方式选择">
+        <div class="companion-card">
+          <h2>你希望口水君怎样陪伴你？</h2>
+          <p class="companion-subtitle">没有对错。<br>每个人记录生活的方式都不同。<br>以后也可以随时调整。</p>
+          <div class="companion-options">
+            <button class="companion-option" type="button" data-companion="quiet" onclick="window._selectCompanion && window._selectCompanion('quiet')">
+              <span class="companion-icon">🌱</span>
+              <strong>安静陪伴</strong>
+              <p>我只想记录。<br>除非我主动询问，<br>否则不要打扰我。</p>
+            </button>
+            <button class="companion-option is-recommended is-selected" type="button" data-companion="balanced" onclick="window._selectCompanion && window._selectCompanion('balanced')">
+              <span class="companion-badge">推荐</span>
+              <span class="companion-icon">☀️</span>
+              <strong>适度提醒</strong>
+              <p>在合适的时候，<br>提醒我回顾，<br>发现值得记录的事情。</p>
+            </button>
+            <button class="companion-option" type="button" data-companion="deep" onclick="window._selectCompanion && window._selectCompanion('deep')">
+              <span class="companion-icon">🌌</span>
+              <strong>深度同行</strong>
+              <p>主动提出问题，<br>帮助我看见情绪、<br>习惯和人生轨迹。</p>
+            </button>
+          </div>
+          <p class="companion-footer-note">以后随时都可以修改。</p>
+          <button class="companion-start-button" type="button" data-start-companion id="companion-start-btn" onclick="window._startCompanion && window._startCompanion()">开始我的第一段记忆</button>
+        </div>
+      </section>
+      <script>
+      (function() {
+        window._selectCompanion = function(style) {
+          document.querySelectorAll("[data-companion]").forEach(function(o) {
+            o.classList.remove("is-selected");
+          });
+          var target = document.querySelector('[data-companion="' + style + '"]');
+          if (target) target.classList.add("is-selected");
+          try { localStorage.setItem("koushui-companion-style", style); } catch(e) {}
+        };
+
+        window._startCompanion = function() {
+          var companionEl = document.querySelector("[data-companion-overlay]");
+          if (companionEl) { companionEl.classList.remove("is-active"); companionEl.style.display = "none"; }
+          var seedEl = document.querySelector("[data-seed-card]");
+          if (seedEl) { seedEl.classList.add("is-active"); seedEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        };
+      })();
+      </script>
+
+      <section class="home-view is-hidden" data-home-view aria-label="专题空间管理">
+        <header class="home-top">
+          <div>
+            <span class="eyebrow">今天</span>
+            <h1>6 月 5 日，周五</h1>
+          </div>
+          <button class="profile-chip" type="button" aria-label="个人资料" data-open-feature="profile">
+            <span>口</span>
+            <small>已连续记录 3 天</small>
+          </button>
+        </header>
+
+        <section class="weather-card" data-weather-card aria-label="天气和位置记录">
+          <div class="weather-effect" data-weather-effect aria-hidden="true">
+            <i class="weather-sun"></i>
+            <i class="weather-cloud cloud-one"></i>
+            <i class="weather-cloud cloud-two"></i>
+            <span class="weather-rain-layer">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </span>
+            <span class="weather-snow-layer">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </span>
+            <span class="weather-fog-layer"><i></i><i></i><i></i></span>
+            <i class="weather-lightning"></i>
+          </div>
+          <div class="weather-copy">
+            <span data-weather-status>正在获取当前位置天气</span>
+            <h2 data-weather-title>深圳 · 多云 29°C</h2>
+            <p data-weather-detail>允许定位后，将自动同步实时天气并生成对应动态效果。</p>
+            <small class="weather-source">天气数据：<a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></small>
+          </div>
+          <button class="weather-record-button" type="button" data-weather-record><span>♥</span><strong>记录</strong></button>
+        </section>
+
+        <section class="home-stage">
+          <aside class="monthly-drawer" data-monthly-drawer aria-label="月度回顾">
+            <div class="drawer-head">
+              <span>六月回顾</span>
+              <button type="button" data-close-monthly aria-label="收起月度回顾">×</button>
+            </div>
+            <h2>这个月，你记录了 18 个生活片段</h2>
+            <div class="mini-stats">
+              <span>家庭 7</span>
+              <span>工作 6</span>
+              <span>灵感 5</span>
+            </div>
+            <p>最常出现的情绪是“忙里有甜”。女儿生日、工作订单、产品想法，是最近最值得回看的三类记忆。</p>
+            <button class="drawer-radio-button" type="button" data-open-radio-scope="month">生成本月电台</button>
+          </aside>
+
+          <section class="bookshelf" aria-label="专题空间管理">
+            <div class="shelf-head">
+              <div>
+                <span class="section-label">专题空间</span>
+                <h2>管理你的长期主题</h2>
+              </div>
+              <div class="shelf-actions">
+                <button type="button" data-open-monthly>月报</button>
+                <button class="add-book" type="button" data-toggle-new-book aria-label="新增专题">+</button>
+              </div>
+            </div>
+
+            <div class="book-rail" data-book-rail>
+              <button class="diary-book active" type="button" data-open-diary data-main-diary data-topic-name="今天的日记" data-book-visibility="仅自己可见" data-book-duration="长期记录">
+                <span class="book-cover personal-cover">
+                  <i class="cover-edit" data-edit-book role="button" tabindex="0" aria-label="设置我的生活本">···</i>
+                  <strong>我的生活本</strong>
+                  <small>私密 · 长期</small>
+                </span>
+                <em>主线日记</em>
+              </button>
+              <button class="diary-book" type="button" data-open-diary data-topic-name="夏日旅行" data-book-visibility="公开可关注" data-book-duration="短期项目">
+                <span class="book-cover travel-cover">
+                  <i class="cover-edit" data-edit-book role="button" tabindex="0" aria-label="设置夏日旅行">···</i>
+                  <strong>夏日旅行</strong>
+                  <small>可分享 · 短期</small>
+                </span>
+                <em>旅行专题</em>
+              </button>
+              <button class="diary-book" type="button" data-open-diary data-topic-name="项目更新" data-book-visibility="公开可关注" data-book-duration="长期记录">
+                <span class="book-cover work-cover">
+                  <i class="cover-edit" data-edit-book role="button" tabindex="0" aria-label="设置项目更新">···</i>
+                  <strong>项目更新</strong>
+                  <small>公开关注 · 长期</small>
+                </span>
+                <em>工作专题</em>
+              </button>
+            </div>
+
+            <section class="follow-feed" aria-label="关注动态">
+              <div class="section-row">
+                <span>关注动态</span>
+                <strong>来自你关注的人和公开专题</strong>
+              </div>
+              <article>
+                <span class="feed-avatar">林</span>
+                <div>
+                  <strong>林夏更新了《30 天减脂记录》</strong>
+                  <p>第 12 天：今天没掉秤，但腰围小了一点。</p>
+                  <div class="feed-actions">
+                    <button type="button" data-engage="like">赞 128</button>
+                    <button type="button" data-engage="comment">评论 24</button>
+                    <button type="button" data-engage="repost">转发 9</button>
+                  </div>
+                </div>
+                <button type="button" data-follow-toggle>已关注</button>
+              </article>
+              <article>
+                <span class="feed-avatar">周</span>
+                <div>
+                  <strong>周予发布了《独立开发日志》</strong>
+                  <p>完成了第一个付费用户访谈，有点紧张但很兴奋。</p>
+                  <div class="feed-actions">
+                    <button type="button" data-engage="like">赞 42</button>
+                    <button type="button" data-engage="comment">评论 8</button>
+                    <button type="button" data-engage="repost">转发 3</button>
+                  </div>
+                </div>
+                <button type="button" data-follow-toggle>关注</button>
+              </article>
+            </section>
+
+            <form class="new-book-form" data-new-book-form>
+              <div class="new-book-head">
+                <div>
+                  <span>新建专题</span>
+                  <strong>给长期主题一个记录语境</strong>
+                </div>
+                <button class="close-new-book" type="button" data-close-new-book aria-label="关闭新建专题">×</button>
+              </div>
+              <input type="text" data-book-name placeholder="专题名称，比如：减肥30天" />
+              <section class="cover-picker" aria-label="专题封面选择">
+                <div class="cover-picker-head">
+                  <span>封面图</span>
+                  <strong>选择一个第一眼就想打开的本子</strong>
+                </div>
+                <div class="book-cover cover-preview cover-neon" data-cover-preview="new">
+                  <strong>封面预览</strong>
+                  <small>霓虹</small>
+                </div>
+                <div class="cover-options" data-cover-scope="new">
+                  <button type="button" class="cover-swatch cover-neon is-selected" data-cover-option="cover-neon" data-cover-label="霓虹" aria-label="霓虹封面"></button>
+                  <button type="button" class="cover-swatch cover-sunset" data-cover-option="cover-sunset" data-cover-label="日落" aria-label="日落封面"></button>
+                  <button type="button" class="cover-swatch cover-island" data-cover-option="cover-island" data-cover-label="海岛" aria-label="海岛封面"></button>
+                  <button type="button" class="cover-swatch cover-forest" data-cover-option="cover-forest" data-cover-label="森林" aria-label="森林封面"></button>
+                  <button type="button" class="cover-swatch cover-moon" data-cover-option="cover-moon" data-cover-label="月光" aria-label="月光封面"></button>
+                  <button type="button" class="cover-swatch cover-paper" data-cover-option="cover-paper" data-cover-label="纸张" aria-label="纸张封面"></button>
+                  <button type="button" class="cover-swatch cover-candy" data-cover-option="cover-candy" data-cover-label="糖果" aria-label="糖果封面"></button>
+                  <button type="button" class="cover-swatch cover-metal" data-cover-option="cover-metal" data-cover-label="金属" aria-label="金属封面"></button>
+                  <button type="button" class="cover-swatch cover-minimal" data-cover-option="cover-minimal" data-cover-label="极简" aria-label="极简封面"></button>
+                  <button type="button" class="cover-swatch cover-film" data-cover-option="cover-film" data-cover-label="胶片" aria-label="胶片封面"></button>
+                  <label class="cover-upload-tile" aria-label="上传自定义封面">
+                    <span>+</span>
+                    <input type="file" accept="image/*" data-cover-upload data-cover-scope="new" />
+                  </label>
+                </div>
+              </section>
+              <div class="choice-select" data-choice="share">
+                <button type="button" data-choice-toggle>
+                  <span>分享权限</span>
+                  <strong data-choice-value>仅自己可见</strong>
+                </button>
+                <div class="choice-menu">
+                  <button type="button" data-choice-option>仅自己可见</button>
+                  <button type="button" data-choice-option>指定人可见</button>
+                  <button type="button" data-choice-option>公开可关注</button>
+                </div>
+              </div>
+              <div class="choice-select" data-choice="duration">
+                <button type="button" data-choice-toggle>
+                  <span>记录周期</span>
+                  <strong data-choice-value>长期记录</strong>
+                </button>
+                <div class="choice-menu">
+                  <button type="button" data-choice-option>长期记录</button>
+                  <button type="button" data-choice-option>短期项目</button>
+                </div>
+              </div>
+              <button type="button" data-create-book>创建专题</button>
+            </form>
+
+            <section class="cover-popover book-settings-overlay" data-cover-popover aria-label="日记本设置">
+              <div class="book-settings-page">
+                <div class="cover-popover-head book-settings-head">
+                  <div>
+                    <span>日记本设计</span>
+                    <strong data-book-settings-title>设置当前日记本</strong>
+                  </div>
+                  <button type="button" data-close-cover-popover aria-label="关闭日记本设置">×</button>
+                </div>
+
+                <div class="book-settings-hero">
+                  <div class="book-cover cover-preview cover-neon" data-cover-preview="edit">
+                    <strong>当前封面</strong>
+                    <small>霓虹</small>
+                  </div>
+                  <div>
+                    <span>聚合了 18 条时间线内容</span>
+                    <p>这里管理的是专题视图，不会改变原始日记内容。</p>
+                  </div>
+                </div>
+
+                <section class="book-settings-section">
+                  <span>基本信息</span>
+                  <label class="book-setting-field">
+                    <small>日记本名称</small>
+                    <input type="text" maxlength="18" data-book-settings-name />
+                  </label>
+                  <div class="book-setting-actions">
+                    <button type="button" data-book-setting-visibility>
+                      <span>查看权限</span>
+                      <strong data-book-settings-visibility>仅自己可见</strong>
+                    </button>
+                    <button type="button" data-book-setting-duration>
+                      <span>记录周期</span>
+                      <strong data-book-settings-duration>长期记录</strong>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="book-settings-section">
+                  <span>封面设计</span>
+                  <p>选择预设风格，或从相册上传自己的照片。</p>
+                  <div class="cover-options" data-cover-scope="edit">
+                    <button type="button" class="cover-swatch cover-neon" data-cover-option="cover-neon" data-cover-label="霓虹" aria-label="霓虹封面"></button>
+                    <button type="button" class="cover-swatch cover-sunset" data-cover-option="cover-sunset" data-cover-label="日落" aria-label="日落封面"></button>
+                    <button type="button" class="cover-swatch cover-island" data-cover-option="cover-island" data-cover-label="海岛" aria-label="海岛封面"></button>
+                    <button type="button" class="cover-swatch cover-forest" data-cover-option="cover-forest" data-cover-label="森林" aria-label="森林封面"></button>
+                    <button type="button" class="cover-swatch cover-moon" data-cover-option="cover-moon" data-cover-label="月光" aria-label="月光封面"></button>
+                    <button type="button" class="cover-swatch cover-paper" data-cover-option="cover-paper" data-cover-label="纸张" aria-label="纸张封面"></button>
+                    <button type="button" class="cover-swatch cover-candy" data-cover-option="cover-candy" data-cover-label="糖果" aria-label="糖果封面"></button>
+                    <button type="button" class="cover-swatch cover-metal" data-cover-option="cover-metal" data-cover-label="金属" aria-label="金属封面"></button>
+                    <button type="button" class="cover-swatch cover-minimal" data-cover-option="cover-minimal" data-cover-label="极简" aria-label="极简封面"></button>
+                    <button type="button" class="cover-swatch cover-film" data-cover-option="cover-film" data-cover-label="胶片" aria-label="胶片封面"></button>
+                    <label class="cover-upload-tile" aria-label="上传自定义封面">
+                      <span>+</span>
+                      <input type="file" accept="image/*" data-cover-upload data-cover-scope="edit" />
+                    </label>
+                  </div>
+                </section>
+
+                <section class="book-settings-section">
+                  <span>智能与互动</span>
+                  <button class="book-setting-toggle is-active" type="button" data-book-setting-toggle="summary">
+                    <span><strong>自动生成阶段回顾</strong><small>每周整理这个专题的进展</small></span><i></i>
+                  </button>
+                  <button class="book-setting-toggle" type="button" data-book-setting-toggle="checkin">
+                    <span><strong>开启共同打卡</strong><small>公开后允许关注者一起参与</small></span><i></i>
+                  </button>
+                  <button class="book-setting-toggle is-active" type="button" data-book-setting-toggle="sync">
+                    <span><strong>同步到今天主线</strong><small>专题记录同时出现在当天时间线</small></span><i></i>
+                  </button>
+                </section>
+
+                <section class="book-settings-section book-settings-danger">
+                  <span>专题管理</span>
+                  <p data-book-release-note>释放专题只会移除这个聚合入口，历史日记仍保留在时间线、搜索和回顾中。</p>
+                  <button type="button" data-release-book>释放这个专题</button>
+                </section>
+
+                <div class="book-settings-footer">
+                  <span data-book-settings-feedback>修改会即时保存</span>
+                  <button type="button" data-save-book-settings>完成</button>
+                </div>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <nav class="home-tabbar" aria-label="专题管理底部导航">
+          <button class="active" type="button" data-home-nav="home" aria-label="专题">
+            <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
+            <span>专题</span>
+          </button>
+          <button type="button" data-home-nav="record" aria-label="记录">
+            <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+            <span>记录</span>
+          </button>
+          <button type="button" data-home-nav="search" aria-label="搜索">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>搜索</span>
+          </button>
+          <button type="button" data-home-nav="replay" aria-label="圈子">
+            <svg viewBox="0 0 24 24"><path d="M5 5v14l14-7Z"/></svg>
+            <span>圈子</span>
+          </button>
+          <button type="button" data-home-nav="profile" aria-label="我的">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span>我的</span>
+          </button>
+        </nav>
+      </section>
+
+      <section class="workspace" data-recorder-view>
+        <header class="topbar">
+          <div class="brand">
+            <img src="assets/koushui-icon.svg" alt="口水日记图标" />
+            <div>
+              <p>口水日记</p>
+              <span>把随口一说，变成可搜索的人生时间线</span>
+            </div>
+          </div>
+          <nav class="top-actions" aria-label="快捷操作">
+            <button class="icon-button" type="button" aria-label="管理专题" data-back-home>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button class="icon-button" type="button" aria-label="查看隐私锁" data-open-feature="privacy-lock">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2"/><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M12 14v2"/></svg>
+            </button>
+            <button class="icon-button" type="button" aria-label="导出日记" data-open-feature="export">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            </button>
+          </nav>
+        </header>
+
+        <section class="hero-grid">
+          <article class="phone" aria-label="手机界面预览">
+            <div class="phone-status">
+              <span>09:41</span>
+              <span>今日已记录 6 分钟</span>
+            </div>
+
+            <div class="app-screen active" data-screen="record">
+            <section class="today-panel">
+              <div class="date-row">
+                <button class="date-summary" type="button" data-open-calendar aria-label="打开日历">
+                  <span class="eyebrow">今天</span>
+                  <h1>6 月 5 日，周五</h1>
+                  <span class="date-calendar-hint">点击查看日历</span>
+                </button>
+                <div class="daily-checkins" aria-label="今日状态">
+                  <button class="weather-inline-button" type="button" data-record-weather-inline aria-label="记录今日天气和位置">
+                    <span class="weather-checkin-icon">♥</span>
+                    <span class="weather-checkin-copy">
+                      <strong data-top-weather>天气签到</strong>
+                      <small data-top-location>深圳 · 获取中</small>
+                    </span>
+                  </button>
+                  <button class="top-mood-button" type="button" data-open-mood aria-label="设置今天的心情">
+                    <span data-mood-emoji>😌</span>
+                    <span>
+                      <strong data-mood-label>平静偏燃</strong>
+                      <small>心情</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="context-bar" aria-label="当前记录语境">
+                <div class="context-default" data-context-default>
+                  <button class="context-pill active" type="button" data-context-toggle>
+                    <span>当前专题</span>
+                    <strong data-current-context>今天的日记</strong>
+                    <em>点击切换专题</em>
+                  </button>
+                  <button class="topic-shortcut" type="button" data-manage-topics>管理</button>
+                </div>
+                <div class="recording-companion" data-recording-companion aria-live="polite">
+                  <span class="mini-slime" aria-hidden="true"></span>
+                  <div>
+                    <strong>口水君正在听</strong>
+                    <p>慢慢说，不用组织语言。想到哪里，说到哪里。</p>
+                  </div>
+                </div>
+              </div>
+
+              <section class="context-drawer" data-context-drawer aria-label="切换记录语境">
+                <div class="context-drawer-head">
+                  <div>
+                    <span>记录语境</span>
+                    <h3>你想把这段话写到哪里？</h3>
+                  </div>
+                  <button type="button" data-close-context aria-label="收起语境切换">×</button>
+                </div>
+                <div class="context-rail" data-context-rail>
+                  <button class="active" type="button" data-context-option="今天的日记">
+                    <strong>我的生活本</strong>
+                    <small>主线日记 · 私密 · 长期</small>
+                  </button>
+                  <button type="button" data-context-option="夏日旅行">
+                    <strong>夏日旅行</strong>
+                    <small>旅行专题 · 可分享 · 短期</small>
+                  </button>
+                  <button type="button" data-context-option="项目更新">
+                    <strong>项目更新</strong>
+                    <small>工作专题 · 公开关注 · 长期</small>
+                  </button>
+                  <button type="button" data-context-option="new">
+                    <strong>+</strong>
+                    <small>新建专题</small>
+                  </button>
+                </div>
+                <p>专题不是文件夹，而是记录时的侧重点。从专题里记录的内容也会同步回今天主线。</p>
+              </section>
+
+              <div class="mood-state" data-mood-orbit data-mood="calm" aria-live="polite">
+                <span data-mood-source>AI 从 4 条语音里识别</span>
+              </div>
+
+              <div class="record-control">
+                <div class="mode-menu record-mode-menu">
+                  <button class="mode-menu-trigger" type="button" data-mode-menu-toggle aria-label="切换记录方式" aria-expanded="false">···</button>
+                  <div class="mode-menu-popover" data-mode-menu>
+                    <button class="active" type="button" data-mode="voice"><span>●</span>语音</button>
+                    <button type="button" data-mode="manual"><span>✎</span>手动</button>
+                  </div>
+                </div>
+                <button class="record-button" type="button" data-record aria-label="开始语音记录">
+                  <span class="record-rings" aria-hidden="true"></span>
+                  <span class="wave-field" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="slime-buddy" aria-hidden="true">
+                    <span class="slime-eye"></span>
+                    <span class="slime-eye"></span>
+                    <span class="slime-mouth"></span>
+                  </span>
+                  <span class="record-core">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                  </span>
+                  <span class="record-copy">
+                    <strong data-record-title>今天发生了什么？</strong>
+                    <small data-record-label>想到什么就说什么，我会帮你整理。</small>
+                  </span>
+                </button>
+              </div>
+
+              <section class="pause-panel" data-pause-panel aria-label="录音暂停">
+                <div>
+                  <span>暂停中</span>
+                  <p>口水君已经听到这里。你可以继续补充，也可以完成整理。</p>
+                </div>
+                <div class="pause-actions">
+                  <button type="button" data-continue-record>继续</button>
+                  <button class="primary" type="button" data-finish-record>完成</button>
+                </div>
+              </section>
+
+              <section class="manual-composer" data-manual-composer aria-label="手动记录输入框">
+                <textarea data-manual-text placeholder="不方便说话的时候，就在这里写。可以很碎：一句话、几个关键词、一个待办都可以。"></textarea>
+                <div class="attach-row">
+                  <button type="button" data-attach="图片">图片</button>
+                  <button type="button" data-attach="视频">视频</button>
+                  <button type="button" data-attach="文件">文件</button>
+                  <button class="save-manual" type="button" data-save-manual>整理并确认</button>
+                </div>
+              </section>
+
+              <div class="ai-card" data-guide-card data-seed-card>
+                <span class="seed-indicator" aria-hidden="true">🌱</span>
+                <span data-guide-kicker data-seed-prompt>等待你的第一句话</span>
+                <p data-guide-text>不用组织语言，也不用写得像日记。你可以只说：“今天有点累”“我想到一个产品点子”“晚上见了谁”。</p>
+              </div>
+
+              <button class="collection-entry-card" type="button" data-open-collection>
+                <span class="collection-entry-icon" aria-hidden="true">＋</span>
+                <span>
+                  <strong>今日收录</strong>
+                  <small>先保存图片或文字</small>
+                </span>
+                <em>不会自动生成日记，也不会分析</em>
+              </button>
+
+              <section class="review-panel" data-review-panel aria-label="AI 梳理确认">
+                <div class="bot-bubble">
+                  <span class="mini-slime" aria-hidden="true"></span>
+                  <div>
+                    <span>口水君整理好了</span>
+                    <p>我把刚刚的话按诉说顺序写成了一页记录本。每条后面的按钮点开后才能修改、删除或添加素材。</p>
+                  </div>
+                </div>
+                <div class="diary-sheet">
+                  <div class="diary-sheet-head">
+                    <span>今日临时记录</span>
+                    <strong>确认后存入日记档案</strong>
+                  </div>
+                  <div class="review-list" data-review-list></div>
+                </div>
+                <div class="review-actions">
+                  <button type="button" data-add-review>补充一条</button>
+                  <button class="primary" type="button" data-save-review>保存到日记</button>
+                </div>
+              </section>
+            </section>
+
+            <section class="timeline" aria-label="今天的时间线">
+              <div class="timeline-head">
+                <h2>记忆时间线</h2>
+                <button type="button" data-add-entry>模拟记录完成</button>
+              </div>
+              <div class="empty-state" data-empty-state>
+                <span>今天还没有记忆片段</span>
+                <p>第一条记录会出现在这里，按时间自动排好。</p>
+              </div>
+              <div class="entry-list" data-entry-list>
+              </div>
+            </section>
+            </div>
+
+            <section class="app-screen collection-screen" data-screen="collection" aria-label="今日收录">
+              <div class="collection-screen-head">
+                <button type="button" data-close-collection aria-label="返回记录页">‹</button>
+                <div>
+                  <span>记忆收录箱</span>
+                  <h2>先把想留下的素材收下</h2>
+                  <p>这里只负责保存。不会自动生成日记，也不会分析内容。</p>
+                </div>
+              </div>
+
+              <section class="collection-composer" aria-label="新增收录">
+                <div class="collection-type-grid" data-collection-types>
+                  <button class="is-active" type="button" data-collection-type="text"><span>文</span><strong>文字</strong></button>
+                  <button type="button" data-collection-type="image"><span>图</span><strong>图片</strong></button>
+                </div>
+
+                <div class="collection-input-panel is-active" data-collection-panel="text">
+                  <label>
+                    <span>记下一句话、想法或灵感</span>
+                    <textarea maxlength="2000" data-collection-text placeholder="比如：刚才想到一个值得以后再看的点子……"></textarea>
+                  </label>
+                  <button class="collection-save-button" type="button" data-save-collection-text>保存为原始收录</button>
+                </div>
+
+                <div class="collection-input-panel" data-collection-panel="image">
+                  <label class="collection-file-picker">
+                    <input type="file" accept="image/*" multiple data-collection-image-input />
+                    <span>＋</span>
+                    <strong>选择图片或截图</strong>
+                    <small>保存原图，不识别、不分析</small>
+                  </label>
+                </div>
+
+                <p class="collection-feedback" data-collection-feedback aria-live="polite"></p>
+              </section>
+
+              <section class="collection-today" aria-label="今日素材列表">
+                <div class="collection-section-head">
+                  <div>
+                    <span>今日素材</span>
+                    <strong data-collection-count>0 条原始收录</strong>
+                  </div>
+                  <small>保存不等于分析</small>
+                </div>
+                <div class="collection-empty" data-collection-empty>
+                  <span>今天还没有收录素材</span>
+                  <p>可以先留下一张图片或一句话。</p>
+                </div>
+                <div class="collection-list" data-collection-list></div>
+              </section>
+            </section>
+
+            <section class="mood-sheet" data-mood-sheet aria-label="设置今天的心情">
+              <div class="mood-dialog">
+                <div class="mood-dialog-head">
+                  <div>
+                    <span>今天的心情</span>
+                    <h3>此刻更接近哪一种？</h3>
+                  </div>
+                  <button type="button" data-close-mood aria-label="关闭心情设置">×</button>
+                </div>
+
+                <button class="mood-ai-suggestion" type="button" data-use-ai-mood>
+                  <span>AI 建议</span>
+                  <strong>😌 平静偏燃</strong>
+                  <small>根据今天 4 条语音的语气与内容识别</small>
+                </button>
+
+                <div class="mood-option-grid" data-mood-options>
+                  <button class="is-selected" type="button" data-mood-option="calm"><span>😌</span><strong>平静</strong></button>
+                  <button type="button" data-mood-option="happy"><span>😄</span><strong>开心</strong></button>
+                  <button type="button" data-mood-option="content"><span>😊</span><strong>满足</strong></button>
+                  <button type="button" data-mood-option="excited"><span>🤩</span><strong>兴奋</strong></button>
+                  <button type="button" data-mood-option="tired"><span>😮‍💨</span><strong>疲惫</strong></button>
+                  <button type="button" data-mood-option="anxious"><span>😟</span><strong>焦虑</strong></button>
+                  <button type="button" data-mood-option="low"><span>😔</span><strong>低落</strong></button>
+                  <button type="button" data-mood-option="angry"><span>😠</span><strong>生气</strong></button>
+                </div>
+
+                <div class="mood-intensity">
+                  <span>感受强度</span>
+                  <div data-mood-intensity>
+                    <button type="button" data-intensity="light">轻微</button>
+                    <button class="is-selected" type="button" data-intensity="normal">明显</button>
+                    <button type="button" data-intensity="strong">强烈</button>
+                  </div>
+                </div>
+
+                <div class="mood-dialog-footer">
+                  <small>你的选择会用于情绪地图和回顾，但不会覆盖日记原文。</small>
+                  <button type="button" data-confirm-mood>记录这个心情</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="calendar-sheet" data-calendar-sheet aria-label="日记日历">
+              <div class="calendar-card">
+                <div class="calendar-head">
+                  <div>
+                    <span>我的生活本</span>
+                    <h3>2026 年 6 月</h3>
+                  </div>
+                  <button type="button" data-close-calendar aria-label="关闭日历">×</button>
+                </div>
+                <div class="calendar-week">
+                  <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                </div>
+                <div class="calendar-grid" data-calendar-grid>
+                  <button type="button" class="muted">1</button>
+                  <button type="button">2</button>
+                  <button type="button" class="has-entry calm">3</button>
+                  <button type="button">4</button>
+                  <button type="button" class="has-entry active warm" data-calendar-day="5">5</button>
+                  <button type="button" class="has-entry happy">6</button>
+                  <button type="button">7</button>
+                  <button type="button">8</button>
+                  <button type="button" class="has-entry calm">9</button>
+                  <button type="button">10</button>
+                  <button type="button">11</button>
+                  <button type="button" class="has-entry low">12</button>
+                  <button type="button">13</button>
+                  <button type="button">14</button>
+                  <button type="button">15</button>
+                  <button type="button">16</button>
+                  <button type="button" class="has-entry happy">17</button>
+                  <button type="button">18</button>
+                  <button type="button">19</button>
+                  <button type="button">20</button>
+                  <button type="button">21</button>
+                  <button type="button">22</button>
+                  <button type="button">23</button>
+                  <button type="button">24</button>
+                  <button type="button">25</button>
+                  <button type="button">26</button>
+                  <button type="button">27</button>
+                  <button type="button">28</button>
+                </div>
+                <div class="calendar-summary" data-calendar-summary>
+                  <span>6 月 5 日 · 已记录</span>
+                  <h3>女儿生日，疲惫里带着满足</h3>
+                  <p>深圳 · 多云 29°C。今天记录了亚马逊变体、夏威夷 FBM 订单、女儿生日和晚上刷到猫喝水视频。</p>
+                  <div>
+                    <button type="button" data-view-day>查看这一天</button>
+                    <button type="button" data-mark-weather>补记天气位置</button>
+                  </div>
+                </div>
+                <div class="calendar-legend">
+                  <span><i class="happy"></i>开心</span>
+                  <span><i class="warm"></i>纪念</span>
+                  <span><i class="low"></i>低落</span>
+                  <span><i class="calm"></i>平静</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="day-detail" data-day-detail aria-label="日期日记详情">
+              <div class="day-detail-card">
+                <div class="day-detail-head">
+                  <div>
+                    <span data-day-detail-meta>6 月 5 日 · 已记录</span>
+                    <h3 data-day-detail-title>女儿生日，疲惫里带着满足</h3>
+                  </div>
+                  <button type="button" data-close-day-detail aria-label="退出日期详情">×</button>
+                </div>
+                <div class="day-detail-body" data-day-detail-body>
+                  <div class="day-detail-note">
+                    <span>当天摘要</span>
+                    <p>深圳 · 多云 29°C。今天记录了亚马逊变体、夏威夷 FBM 订单、女儿生日和晚上刷到猫喝水视频。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="app-screen explore-screen" data-screen="search" aria-label="记忆搜索">
+              <div class="screen-head">
+                <span class="eyebrow">搜索记忆</span>
+                <h2>问一句，就能找回某天</h2>
+              </div>
+              <div class="memory-ask">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" placeholder="比如：女儿生日那天我做了什么？" data-phone-search />
+              </div>
+              <div class="quick-prompts">
+                <button type="button" data-search-prompt="最近让我烦的事">最近让我烦的事</button>
+                <button type="button" data-search-prompt="家庭纪念日">家庭纪念日</button>
+                <button type="button" data-search-prompt="工作决策">工作决策</button>
+              </div>
+              <div class="search-answer" data-phone-search-answer>
+                <span>推荐回看</span>
+                <h3>6 月 5 日 · 女儿生日</h3>
+                <p>你下班买了小蛋糕和生日礼物，孩子很开心。家里准备了一桌菜和西瓜，这一天被记录为“疲惫里带着满足”。</p>
+              </div>
+              <div class="memory-query-card compact-query-card">
+                <span>找回某一天</span>
+                <h3>“我上个月提到过那个客户几次？”</h3>
+                <p>AI 会跨主题统计出现次数、相关日期、当时情绪和后续行动，像一个专属于你的记忆检索员。</p>
+                <button type="button" data-run-memory-query>模拟查询</button>
+              </div>
+              <section class="memory-tools" aria-label="记忆工具入口">
+                <div class="section-row">
+                  <span>记忆工具</span>
+                  <strong>点开进入全屏功能页</strong>
+                </div>
+                <div class="memory-tool-grid">
+                  <button type="button" data-open-memory-detail="weekly">
+                    <span>记忆回放</span>
+                    <strong>这一周的我</strong>
+                    <small>自动生成温柔周记</small>
+                  </button>
+                  <button type="button" data-open-memory-detail="tags">
+                    <span>人生标签</span>
+                    <strong>长期主题发现</strong>
+                    <small>家庭、工作、成长焦虑</small>
+                  </button>
+                  <button type="button" data-open-memory-detail="emotion">
+                    <span>情绪地图</span>
+                    <strong>什么时候最开心</strong>
+                    <small>看见情绪的时间规律</small>
+                  </button>
+                  <button type="button" data-open-memory-detail="future">
+                    <span>未来的自己</span>
+                    <strong>写给 30 天后的你</strong>
+                    <small>把今天寄给未来</small>
+                  </button>
+                  <button type="button" data-open-memory-detail="radio">
+                    <span>口水电台</span>
+                    <strong>今晚的温柔回放</strong>
+                    <small>把日记总结成语音</small>
+                  </button>
+                  <button type="button" data-open-memory-detail="query">
+                    <span>找回某一天</span>
+                    <strong>问一句就能查</strong>
+                    <small>跨日期找回人和事</small>
+                  </button>
+                </div>
+              </section>
+              <button class="search-back-top" type="button" data-search-back-top aria-label="回到搜索页顶部">↑</button>
+            </section>
+
+            <section class="app-screen replay-screen circle-screen" data-screen="replay" aria-label="圈子">
+              <div class="screen-head">
+                <span class="eyebrow">圈子</span>
+                <h2>公开专题、好友互动和消息</h2>
+              </div>
+              <div class="circle-alert">
+                <span>互动提醒</span>
+                <h3>你的《减肥30天》收到 6 条新回应</h3>
+                <p>有人给你昨天的打卡点了赞，也有人留言说“今天也走了 6000 步”。</p>
+              </div>
+              <div class="circle-feed">
+                <div class="section-row">
+                  <span>关注动态</span>
+                  <strong>来自公开专题和好友</strong>
+                </div>
+                <article>
+                  <span class="feed-avatar">林</span>
+                  <div>
+                    <strong>林夏完成了第 13 天减脂打卡</strong>
+                    <p>今天没有掉秤，但腰围小了一点。她邀请你一起打卡。</p>
+                  </div>
+                  <button type="button">一起打卡</button>
+                </article>
+                <article>
+                  <span class="feed-avatar">周</span>
+                  <div>
+                    <strong>周予评论了你的项目专题</strong>
+                    <p>“这个语音整理确认页很有产品感，可以继续做下去。”</p>
+                  </div>
+                  <button type="button">回复</button>
+                </article>
+              </div>
+              <div class="chat-list">
+                <div class="section-row">
+                  <span>好友聊天</span>
+                  <strong>2 条未读</strong>
+                </div>
+                <button type="button">
+                  <span class="feed-avatar">许</span>
+                  <div>
+                    <strong>许然</strong>
+                    <p>你昨天说的那个产品想法，我觉得可以先做记录场景。</p>
+                  </div>
+                  <em>刚刚</em>
+                </button>
+                <button type="button">
+                  <span class="feed-avatar">林</span>
+                  <div>
+                    <strong>减脂小队</strong>
+                    <p>今晚 22:00 前记得补打卡。</p>
+                  </div>
+                  <em>12 分钟</em>
+                </button>
+              </div>
+            </section>
+
+            <section class="memory-detail" data-memory-detail aria-label="记忆功能详情页">
+              <div class="memory-detail-card">
+                <div class="memory-detail-head">
+                  <div>
+                    <span data-memory-detail-kicker>记忆工具</span>
+                    <h3 data-memory-detail-title>功能详情</h3>
+                  </div>
+                  <button type="button" data-close-memory-detail aria-label="退出详情页">×</button>
+                </div>
+                <div class="memory-detail-body" data-memory-detail-body></div>
+              </div>
+            </section>
+
+            <section class="app-screen profile-screen" data-screen="profile" aria-label="我的">
+              <div class="profile-hero">
+                <span class="avatar-large">口</span>
+                <div>
+                  <span class="eyebrow">我的口水日记</span>
+                  <h2>你已经保存了 42 条生活证据</h2>
+                </div>
+              </div>
+              <div class="profile-card">
+                <div class="profile-card-head">
+                  <div>
+                    <span>个人主页</span>
+                    <h3>像交友软件一样管理展示信息</h3>
+                  </div>
+                  <button type="button">编辑</button>
+                </div>
+                <div class="public-profile">
+                  <label class="avatar-uploader">
+                    <span class="avatar-large small" data-profile-avatar>口</span>
+                    <input type="file" accept="image/*" data-avatar-input />
+                  </label>
+                  <div>
+                    <strong>口水日记用户</strong>
+                    <p>跨境电商从业者 · 女儿爸爸 · 正在做一个 AI 日记项目</p>
+                    <div class="social-stats">
+                      <span><strong>18</strong> 关注</span>
+                      <span><strong>36</strong> 粉丝</span>
+                      <span><strong>3</strong> 公开日记</span>
+                    </div>
+                    <div class="profile-pills">
+                      <span>家庭</span>
+                      <span>创业想法</span>
+                      <span>长期主义</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="photo-showcase">
+                  <div class="section-row">
+                    <span>公开照片墙</span>
+                    <label class="photo-upload">上传照片<input type="file" accept="image/*" multiple data-photo-input /></label>
+                  </div>
+                  <div class="photo-grid" data-photo-grid>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+                <div class="private-profile">
+                  <span>仅自己可见</span>
+                  <button type="button"><strong>生日和纪念日</strong><em>用于回顾提醒</em></button>
+                  <button type="button"><strong>常驻城市</strong><em>深圳 · 用于天气和地点</em></button>
+                  <button type="button"><strong>敏感关键词</strong><em>客户、订单、家庭默认私密</em></button>
+                </div>
+              </div>
+              <div class="growth-card">
+                <div class="section-row">
+                  <span>日记等级</span>
+                  <strong>Lv.6 记忆收藏家</strong>
+                </div>
+                <div class="level-bar"><i style="width: 68%"></i></div>
+                <div class="growth-stats">
+                  <span><strong>1280</strong> 积分</span>
+                  <span><strong>42</strong> 条日记</span>
+                  <span><strong>3</strong> 天连续</span>
+                </div>
+                <div class="points-list">
+                  <p>今日记录 +20</p>
+                  <p>补充照片 +8</p>
+                  <p>完成周回顾 +15</p>
+                </div>
+              </div>
+              <div class="badge-wall">
+                <div class="section-row">
+                  <span>徽章墙</span>
+                  <strong>公开展示 6 枚</strong>
+                </div>
+                <div class="badge-grid">
+                  <article class="earned">
+                    <i>7</i>
+                    <strong>七日不断</strong>
+                    <p>连续记录 7 天</p>
+                  </article>
+                  <article class="earned">
+                    <i>月</i>
+                    <strong>月度记录者</strong>
+                    <p>本月记录 20 次</p>
+                  </article>
+                  <article class="earned">
+                    <i>声</i>
+                    <strong>口水开麦</strong>
+                    <p>完成 30 次语音记录</p>
+                  </article>
+                  <article class="earned">
+                    <i>照</i>
+                    <strong>生活取证</strong>
+                    <p>添加 10 张照片</p>
+                  </article>
+                  <article>
+                    <i>转</i>
+                    <strong>被转载</strong>
+                    <p>公开日记被转载 5 次</p>
+                  </article>
+                  <article class="earned">
+                    <i>粉</i>
+                    <strong>被看见</strong>
+                    <p>获得 30 个关注者</p>
+                  </article>
+                  <article>
+                    <i>火</i>
+                    <strong>热门日记</strong>
+                    <p>单篇公开日记 100 浏览</p>
+                  </article>
+                  <article>
+                    <i>信</i>
+                    <strong>未来来信</strong>
+                    <p>打开 3 封未来信</p>
+                  </article>
+                </div>
+              </div>
+              <div class="settings-group">
+                <span>隐私与数据</span>
+                <button type="button"><strong>隐私锁</strong><em>已开启</em></button>
+                <button type="button"><strong>长期记忆</strong><em>开启 · 仅本机索引</em></button>
+                <button type="button"><strong>自动备份</strong><em>仅 Wi-Fi</em></button>
+                <button type="button"><strong>导出日记</strong><em>PDF / 图片书</em></button>
+              </div>
+              <div class="settings-group">
+                <span>关注关系</span>
+                <button type="button"><strong>谁可以关注我</strong><em>公开日记可被关注</em></button>
+                <button type="button"><strong>关注通知</strong><em>仅重要更新提醒</em></button>
+                <button type="button"><strong>公开日记权限</strong><em>每本日记单独设置</em></button>
+              </div>
+              <div class="settings-group">
+                <span>口水君</span>
+                <button type="button"><strong>角色形象</strong><em>史莱姆 · 薄荷</em></button>
+                <button type="button"><strong>说话风格</strong><em>温柔陪伴</em></button>
+                <button type="button"><strong>电台声音</strong><em>睡前低语</em></button>
+              </div>
+              <div class="theme-settings">
+                <div class="section-row">
+                  <span>界面风格</span>
+                  <strong data-theme-status>当前：暗黑灵动</strong>
+                </div>
+                <div class="theme-grid" data-theme-grid>
+                  <button class="active theme-dark" type="button" data-theme="dark" data-theme-name="暗黑灵动"><span></span><strong>暗黑灵动</strong><em>科技感、霓虹、水波</em></button>
+                  <button class="theme-paper" type="button" data-theme="paper" data-theme-name="纸感日记"><span></span><strong>纸感日记</strong><em>温暖、安静、书写感</em></button>
+                  <button class="theme-sky" type="button" data-theme="sky" data-theme-name="晴空清爽"><span></span><strong>晴空清爽</strong><em>明亮、轻盈、白天感</em></button>
+                  <button class="theme-candy" type="button" data-theme="candy" data-theme-name="糖果元气"><span></span><strong>糖果元气</strong><em>年轻、可爱、活泼</em></button>
+                  <button class="theme-zen" type="button" data-theme="zen" data-theme-name="静谧禅意"><span></span><strong>静谧禅意</strong><em>低饱和、沉稳、疗愈</em></button>
+                </div>
+              </div>
+              <div class="privacy-note">
+                <span>隐私原则</span>
+                <p>默认所有日记仅自己可见。公开分享必须由用户主动选择，每本日记单独设置权限。</p>
+              </div>
+            </section>
+
+            <section class="edit-sheet" data-edit-sheet aria-label="编辑日记片段">
+              <div class="edit-sheet-card">
+                <div class="edit-sheet-head">
+                  <div>
+                    <span data-edit-kicker>修改日记片段</span>
+                    <h3 data-edit-title>手动修改</h3>
+                  </div>
+                  <button type="button" data-close-edit aria-label="关闭编辑">×</button>
+                </div>
+                <div class="edit-mode-tabs">
+                  <button class="active" type="button" data-edit-mode="text">文字</button>
+                  <button type="button" data-edit-mode="voice">语音</button>
+                  <button type="button" data-edit-mode="media">素材</button>
+                </div>
+                <textarea data-edit-text placeholder="在这里修改这条日记内容"></textarea>
+                <div class="edit-voice-panel" data-edit-voice>
+                  <span class="mini-slime" aria-hidden="true"></span>
+                  <p>点击后重新说这一条，口水君会只替换当前片段，不影响其他内容。</p>
+                  <button type="button" data-simulate-voice-edit>模拟语音修改</button>
+                </div>
+                <div class="edit-media-grid" data-edit-media>
+                  <button type="button" data-edit-media-type="图片">图片</button>
+                  <button type="button" data-edit-media-type="视频">视频</button>
+                  <button type="button" data-edit-media-type="文件">文件</button>
+                </div>
+                <div class="edit-sheet-actions">
+                  <button type="button" data-delete-edit>删除这条</button>
+                  <button class="primary" type="button" data-save-edit>保存修改</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="attachment-viewer" data-attachment-viewer aria-label="查看上传素材">
+              <div class="attachment-card">
+                <div class="attachment-head">
+                  <div>
+                    <span data-attachment-meta>本地素材</span>
+                    <h3 data-attachment-title>上传素材</h3>
+                  </div>
+                  <button type="button" data-close-attachment aria-label="关闭素材查看">×</button>
+                </div>
+                <div class="attachment-body" data-attachment-body></div>
+                <div class="attachment-actions">
+                  <button type="button" data-delete-attachment>删除这个素材</button>
+                  <button class="primary" type="button" data-close-attachment>关闭</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="collection-delete-dialog" data-collection-delete-dialog aria-label="确认删除收录">
+              <div>
+                <span>删除这条原始收录？</span>
+                <p>删除后，这份素材会从今日收录中移除。</p>
+                <div>
+                  <button type="button" data-cancel-collection-delete>取消</button>
+                  <button class="danger" type="button" data-confirm-collection-delete>确认删除</button>
+                </div>
+              </div>
+            </section>
+
+            <nav class="tabbar" aria-label="底部导航">
+              <button type="button" aria-label="首页" data-home-tab><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button>
+              <button class="active" type="button" aria-label="记录" data-tab="record"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+              <button type="button" aria-label="搜索" data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+              <button type="button" aria-label="圈子" data-tab="replay"><svg viewBox="0 0 24 24"><path d="M5 5v14l14-7Z"/></svg></button>
+              <button type="button" aria-label="我的" data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+            </nav>
+          </article>
+
+          <aside class="insight-panel" aria-label="产品设计说明">
+            <div class="panel-block brand-block">
+              <span class="section-label">视觉概念</span>
+              <h2>像语音泡泡，也像一滴被保存下来的生活。</h2>
+              <p>图标用“液滴 + 声波笑弧”做记忆符号，避免传统日记本的厚重感，整体更像一个年轻人愿意放在手机桌面的 AI 伙伴。</p>
+            </div>
+
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" placeholder="搜：我什么时候提过赚钱项目？" data-search />
+            </div>
+
+            <div class="memory-result" data-search-result>
+              <span>智能搜索结果</span>
+              <h3>6 月 5 日 14:20</h3>
+              <p>你提到希望《口水日记》未来能成为赚钱项目，但目前需要先验证用户是否愿意每天用语音记录。</p>
+            </div>
+
+            <div class="feature-grid">
+              <article>
+                <span>01</span>
+                <h3>随口记录</h3>
+                <p>像发语音一样输入，不要求完整句子。</p>
+              </article>
+              <article>
+                <span>02</span>
+                <h3>AI 梳理</h3>
+                <p>自动提炼事件、人物、地点、情绪和待办。</p>
+              </article>
+              <article>
+                <span>03</span>
+                <h3>记忆回放</h3>
+                <p>每周生成“这一周的我”和情绪片段。</p>
+              </article>
+              <article>
+                <span>04</span>
+                <h3>语录安抚</h3>
+                <p>结束记录后给一句贴合状态的话。</p>
+              </article>
+            </div>
+
+            <div class="journal-lab">
+              <div class="journal-head">
+                <span>日记本空间</span>
+                <button type="button" data-open-feature="create-journal">创建</button>
+              </div>
+              <article>
+                <strong>个人日记本</strong>
+                <p>默认长期私密记录，只属于自己。</p>
+              </article>
+              <article>
+                <strong>旅游日记 · 短期</strong>
+                <p>一段旅程结束后可生成游记，也可以分享给朋友。</p>
+              </article>
+              <article>
+                <strong>项目更新 · 可关注</strong>
+                <p>适合博主、创业者、创作者持续更新一个公开事件，让别人关注进展。</p>
+              </article>
+            </div>
+
+            <div class="quote-strip">
+              <span>今日一句</span>
+              <p>“不用把今天过成作品，只要把今天留下一点证据。”</p>
+            </div>
+          </aside>
+        </section>
+      </section>
+      <section class="feature-modal" data-feature-modal aria-label="功能详情">
+        <div class="feature-modal-card">
+          <div class="feature-modal-head">
+            <div>
+              <span data-feature-kicker>功能</span>
+              <h3 data-feature-title>功能详情</h3>
+            </div>
+            <button type="button" data-close-feature aria-label="关闭功能弹层">×</button>
+          </div>
+          <div class="feature-modal-body" data-feature-body></div>
+        </div>
+      </section>
+    </main>
+    <script src="app.js?v=ftue-r2"></script>
+  </body>
+</html>
